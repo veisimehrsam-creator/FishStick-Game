@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی ماهی‌گیری - فروشگاه</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tahoma', 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #1a2980, #26d0ce);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: #FFD700;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            background-color: rgba(0, 50, 100, 0.7);
+            border-radius: 15px;
+            padding: 15px;
+            width: 90%;
+            max-width: 1000px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            flex-wrap: wrap;
+        }
+        
+        .info-box {
+            text-align: center;
+            padding: 10px;
+            min-width: 150px;
+        }
+        
+        .info-box h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: #7FFFD4;
+        }
+        
+        .info-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #FFD700;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 90%;
+            max-width: 1000px;
+            height: 500px;
+            background-color: rgba(0, 30, 60, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            border: 3px solid #0ff;
+        }
+        
+        .water-surface {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(to bottom, rgba(30, 144, 255, 0.8), transparent);
+        }
+        
+        .sea-bed {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 80px;
+            background-color: #8B4513;
+            border-top: 5px solid #654321;
+        }
+        
+        .sea-plant {
+            position: absolute;
+            bottom: 80px;
+            width: 20px;
+            background: linear-gradient(to top, #228B22, #32CD32);
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .fish {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .fish:hover {
+            transform: scale(1.1);
+        }
+        
+        .fish-img {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .bubble {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float-up 4s infinite ease-in;
+        }
+        
+        @keyframes float-up {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+        }
+        
+        .main-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            width: 90%;
+            max-width: 1000px;
+        }
+        
+        .main-controls button {
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            background: linear-gradient(to bottom, #FF8C00, #FF4500);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+            min-width: 160px;
+        }
+        
+        .main-controls button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to bottom, #FFA500, #FF6347);
+        }
+        
+        .main-controls button:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        
+        .main-controls button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        #start-btn {
+            background: linear-gradient(to bottom, #32CD32, #228B22);
+        }
+        
+        #start-btn:hover:not(:disabled) {
+            background: linear-gradient(to bottom, #3CB371, #2E8B57);
+        }
+        
+        #pause-btn {
+            background: linear-gradient(to bottom, #FFD700, #FF8C00);
+        }
+        
+        #pause-btn:hover:not(:disabled) {
+            background: linear-gradient(to bottom, #FFEC8B, #FFA500);
+        }
+        
+        #use-bomb-btn, #use-whip-btn {
+            background: linear-gradient(to bottom, #9370DB, #8A2BE2);
+        }
+        
+        #use-bomb-btn:hover:not(:disabled), #use-whip-btn:hover:not(:disabled) {
+            background: linear-gradient(to bottom, #9966CC, #9932CC);
+        }
+        
+        #reset-btn {
+            background: linear-gradient(to bottom, #FF6347, #DC143C);
+        }
+        
+        #reset-btn:hover:not(:disabled) {
+            background: linear-gradient(to bottom, #FF7F50, #FF4500);
+        }
+        
+        .shop-container {
+            background-color: rgba(0, 40, 80, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            width: 90%;
+            max-width: 1000px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .shop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #0ff;
+        }
+        
+        .shop-title {
+            font-size: 1.8rem;
+            color: #FFD700;
+        }
+        
+        .shop-coins {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            color: #FFD700;
+        }
+        
+        .coin-icon {
+            margin-left: 10px;
+            font-size: 2rem;
+        }
+        
+        .shop-items {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 20px;
+        }
+        
+        .shop-item {
+            background: linear-gradient(to bottom, rgba(30, 60, 120, 0.9), rgba(10, 30, 70, 0.9));
+            border-radius: 10px;
+            padding: 15px;
+            width: 220px;
+            text-align: center;
+            border: 2px solid #1E90FF;
+            transition: all 0.3s;
+        }
+        
+        .shop-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 200, 255, 0.4);
+            border-color: #FFD700;
+        }
+        
+        .item-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+        
+        .item-name {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: #7FFFD4;
+        }
+        
+        .item-desc {
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            color: #ccc;
+            height: 60px;
+        }
+        
+        .item-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #FFA500;
+        }
+        
+        .item-price {
+            font-size: 1.3rem;
+            color: #32CD32;
+            margin-bottom: 15px;
+        }
+        
+        .buy-btn {
+            padding: 10px 20px;
+            font-size: 1rem;
+            background: linear-gradient(to bottom, #FF8C00, #FF4500);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+            width: 100%;
+        }
+        
+        .buy-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to bottom, #FFA500, #FF6347);
+        }
+        
+        .buy-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .buy-btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        
+        .active-item {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 5;
+        }
+        
+        .item-count {
+            font-size: 1.2rem;
+            color: #FFD700;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            background-color: rgba(0, 40, 80, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 25px;
+            width: 90%;
+            max-width: 1000px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .instructions h3 {
+            color: #7FFFD4;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+        
+        .instructions ul {
+            padding-right: 20px;
+            line-height: 1.6;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .level-indicator {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .level-bar {
+            width: 200px;
+            height: 20px;
+            background-color: #333;
+            border-radius: 10px;
+            margin-right: 10px;
+            overflow: hidden;
+        }
+        
+        .level-fill {
+            height: 100%;
+            background: linear-gradient(to right, #00BFFF, #1E90FF);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 10;
+            width: 80%;
+            max-width: 400px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+        
+        .game-over h2 {
+            color: #FF4500;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .game-over p {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-container {
+                height: 400px;
+            }
+            
+            .shop-items {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .shop-item {
+                width: 90%;
+            }
+            
+            .main-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .main-controls button {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎣 بازی ماهی‌گیری - فروشگاه 🛒</h1>
+    </header>
+    
+    <div class="game-info">
+        <div class="info-box">
+            <h3>امتیاز</h3>
+            <div id="score" class="info-value">0</div>
+        </div>
+        <div class="info-box">
+            <h3>سکه‌ها</h3>
+            <div id="coins" class="info-value">100</div>
+        </div>
+        <div class="info-box">
+            <h3>زمان باقی‌مانده</h3>
+            <div id="time" class="info-value">60</div>
+        </div>
+        <div class="info-box">
+            <h3>سطح</h3>
+            <div class="level-indicator">
+                <div class="level-bar">
+                    <div id="level-fill" class="level-fill"></div>
+                </div>
+                <span id="level" class="info-value">1</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-container" id="game-container">
+        <div class="water-surface"></div>
+        <div class="sea-bed"></div>
+        <!-- آیتم‌های فعال -->
+        <div id="active-items" class="active-item" style="display: none;">
+            <span id="bomb-count" class="item-count">0</span>
+            <span>💣</span>
+            <span id="whip-count" class="item-count">0</span>
+            <span>🦯</span>
+        </div>
+        <!-- ماهی‌ها و حباب‌ها اینجا ایجاد می‌شوند -->
+    </div>
+    
+    <!-- دکمه‌های کنترل اصلی بالای فروشگاه -->
+    <div class="main-controls">
+        <button id="start-btn">شروع بازی</button>
+        <button id="pause-btn">توقف/ادامه</button>
+        <button id="use-bomb-btn">استفاده از بمب (0)</button>
+        <button id="use-whip-btn">استفاده از شلاق (0)</button>
+        <button id="reset-btn">شروع مجدد</button>
+    </div>
+    
+    <div class="shop-container">
+        <div class="shop-header">
+            <div class="shop-title">🛒 فروشگاه آیتم‌ها</div>
+            <div class="shop-coins">
+                <span id="shop-coins">100</span>
+                <span class="coin-icon">🪙</span>
+            </div>
+        </div>
+        
+        <div class="shop-items">
+            <!-- چوب ماهی‌گیری -->
+            <div class="shop-item">
+                <div class="item-icon">🎣</div>
+                <div class="item-name">چوب ماهی‌گیری</div>
+                <div class="item-desc">ارتقاء چوب ماهی‌گیری باعث افزایش امتیاز هر ماهی می‌شود</div>
+                <div class="item-stats">
+                    <span>سطح: <span id="rod-level">1</span></span>
+                    <span>ضریب: <span id="rod-multiplier">x1</span></span>
+                </div>
+                <div class="item-price" id="rod-price">50 سکه</div>
+                <button class="buy-btn" id="buy-rod-btn">ارتقاء</button>
+            </div>
+            
+            <!-- بمب -->
+            <div class="shop-item">
+                <div class="item-icon">💣</div>
+                <div class="item-name">بمب ماهی‌گیری</div>
+                <div class="item-desc">همه ماهی‌های روی صفحه را یکجا بگیرید</div>
+                <div class="item-stats">
+                    <span>موجودی: <span id="bomb-stock">0</span></span>
+                    <span>حداکثر: <span id="bomb-max">3</span></span>
+                </div>
+                <div class="item-price" id="bomb-price">30 سکه</div>
+                <button class="buy-btn" id="buy-bomb-btn">خرید</button>
+            </div>
+            
+            <!-- شلاق -->
+            <div class="shop-item">
+                <div class="item-icon">🦯</div>
+                <div class="item-name">شلاق ماهی‌گیری</div>
+                <div class="item-desc">ماهی‌ها را برای مدت کوتاهی کند می‌کند</div>
+                <div class="item-stats">
+                    <span>موجودی: <span id="whip-stock">0</span></span>
+                    <span>حداکثر: <span id="whip-max">2</span></span>
+                </div>
+                <div class="item-price" id="whip-price">40 سکه</div>
+                <button class="buy-btn" id="buy-whip-btn">خرید</button>
+            </div>
+            
+            <!-- قلاب طلایی -->
+            <div class="shop-item">
+                <div class="item-icon">💰</div>
+                <div class="item-name">قلاب طلایی</div>
+                <div class="item-desc">شانس بیشتری برای ظاهر شدن ماهی طلایی</div>
+                <div class="item-stats">
+                    <span>سطح: <span id="hook-level">1</span></span>
+                    <span>شانس: <span id="hook-chance">+0%</span></span>
+                </div>
+                <div class="item-price" id="hook-price">80 سکه</div>
+                <button class="buy-btn" id="buy-hook-btn">ارتقاء</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <h3>راهنمای بازی و فروشگاه:</h3>
+        <ul>
+            <li>با کلیک روی ماهی‌ها آنها را بگیرید و امتیاز و سکه کسب کنید</li>
+            <li>از سکه‌ها برای خرید آیتم‌ها از فروشگاه استفاده کنید</li>
+            <li><strong>چوب ماهی‌گیری:</strong> ارتقاء آن باعث افزایش امتیاز هر ماهی می‌شود</li>
+            <li><strong>بمب:</strong> همه ماهی‌های روی صفحه را یکجا می‌گیرد</li>
+            <li><strong>شلاق:</strong> ماهی‌ها را برای 5 ثانیه کند می‌کند</li>
+            <li><strong>قلاب طلایی:</strong> شانس ماهی طلایی را افزایش می‌دهد</li>
+            <li>هر سطح جدید قیمت آیتم‌ها را افزایش می‌دهد</li>
+        </ul>
+    </div>
+    
+    <div id="game-over" class="game-over">
+        <h2>پایان بازی!</h2>
+        <p>امتیاز نهایی شما: <span id="final-score">0</span></p>
+        <p>سکه‌های جمع‌آوری شده: <span id="final-coins">0</span></p>
+        <p>سطح نهایی: <span id="final-level">1</span></p>
+        <button id="restart-btn">بازی مجدد</button>
+    </div>
+
+    <script>
+        // عناصر DOM
+        const gameContainer = document.getElementById('game-container');
+        const scoreElement = document.getElementById('score');
+        const coinsElement = document.getElementById('coins');
+        const shopCoinsElement = document.getElementById('shop-coins');
+        const timeElement = document.getElementById('time');
+        const levelElement = document.getElementById('level');
+        const levelFillElement = document.getElementById('level-fill');
+        
+        // دکمه‌های کنترل اصلی
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const useBombBtn = document.getElementById('use-bomb-btn');
+        const useWhipBtn = document.getElementById('use-whip-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        // آیتم‌های فروشگاه
+        const buyRodBtn = document.getElementById('buy-rod-btn');
+        const buyBombBtn = document.getElementById('buy-bomb-btn');
+        const buyWhipBtn = document.getElementById('buy-whip-btn');
+        const buyHookBtn = document.getElementById('buy-hook-btn');
+        
+        // اطلاعات آیتم‌ها
+        const rodLevelElement = document.getElementById('rod-level');
+        const rodMultiplierElement = document.getElementById('rod-multiplier');
+        const rodPriceElement = document.getElementById('rod-price');
+        
+        const bombStockElement = document.getElementById('bomb-stock');
+        const bombMaxElement = document.getElementById('bomb-max');
+        const bombPriceElement = document.getElementById('bomb-price');
+        
+        const whipStockElement = document.getElementById('whip-stock');
+        const whipMaxElement = document.getElementById('whip-max');
+        const whipPriceElement = document.getElementById('whip-price');
+        
+        const hookLevelElement = document.getElementById('hook-level');
+        const hookChanceElement = document.getElementById('hook-chance');
+        const hookPriceElement = document.getElementById('hook-price');
+        
+        // آیتم‌های فعال
+        const activeItemsElement = document.getElementById('active-items');
+        const bombCountElement = document.getElementById('bomb-count');
+        const whipCountElement = document.getElementById('whip-count');
+        
+        // پایان بازی
+        const gameOverElement = document.getElementById('game-over');
+        const finalScoreElement = document.getElementById('final-score');
+        const finalCoinsElement = document.getElementById('final-coins');
+        const finalLevelElement = document.getElementById('final-level');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        // متغیرهای بازی
+        let score = 0;
+        let coins = 100;
+        let timeLeft = 60;
+        let level = 1;
+        let gameActive = false;
+        let gamePaused = false;
+        let gameInterval;
+        let timeInterval;
+        let fishCount = 0;
+        let maxFish = 8;
+        
+        // آیتم‌های بازی
+        let rodLevel = 1;
+        let rodMultiplier = 1;
+        let rodPrice = 50;
+        
+        let bombs = 0;
+        let maxBombs = 3;
+        let bombPrice = 30;
+        
+        let whips = 0;
+        let maxWhips = 2;
+        let whipPrice = 40;
+        
+        let hookLevel = 1;
+        let goldenFishChance = 0.1; // 10% شانس ابتدایی
+        let hookPrice = 80;
+        
+        // ایجاد گیاهان دریایی در کف دریا
+        function createSeaPlants() {
+            for (let i = 0; i < 10; i++) {
+                const plant = document.createElement('div');
+                plant.className = 'sea-plant';
+                const width = Math.random() * 15 + 10;
+                const height = Math.random() * 60 + 40;
+                const left = Math.random() * 100;
+                
+                plant.style.width = `${width}px`;
+                plant.style.height = `${height}px`;
+                plant.style.left = `${left}%`;
+                
+                gameContainer.appendChild(plant);
+            }
+        }
+        
+        // ایجاد حباب‌ها
+        function createBubbles() {
+            setInterval(() => {
+                if (!gameActive || gamePaused) return;
+                
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 20 + 10;
+                const left = Math.random() * 100;
+                const animationDuration = Math.random() * 3 + 2;
+                
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${left}%`;
+                bubble.style.bottom = '80px';
+                bubble.style.animationDuration = `${animationDuration}s`;
+                
+                gameContainer.appendChild(bubble);
+                
+                setTimeout(() => {
+                    if (bubble.parentNode) {
+                        bubble.remove();
+                    }
+                }, animationDuration * 1000);
+            }, 2000);
+        }
+        
+        // ایجاد ماهی
+        function createFish() {
+            if (!gameActive || gamePaused || fishCount >= maxFish) return;
+            
+            const fish = document.createElement('div');
+            fish.className = 'fish';
+            
+            // انتخاب نوع ماهی با توجه به شانس
+            let fishType;
+            const random = Math.random();
+            
+            // محاسبه شانس ماهی طلایی با توجه به سطح قلاب
+            const goldenChance = goldenFishChance + (hookLevel * 0.05);
+            
+            if (random < goldenChance) {
+                // ماهی طلایی
+                fishType = {color: '#FFD700', points: 25, speed: 4, size: 70, isGolden: true};
+            } else if (random < 0.5) {
+                // ماهی قرمز
+                fishType = {color: '#FF6347', points: 10, speed: 2, size: 60, isGolden: false};
+            } else {
+                // ماهی آبی
+                fishType = {color: '#1E90FF', points: 15, speed: 3, size: 50, isGolden: false};
+            }
+            
+            // موقعیت و جهت حرکت تصادفی
+            const direction = Math.random() > 0.5 ? 1 : -1;
+            const top = Math.random() * 70 + 10;
+            const size = fishType.size;
+            
+            // اگر شلاق فعال باشد، سرعت کاهش می‌یابد
+            let speed = fishType.speed * level;
+            const whipActive = document.getElementById('whip-effect');
+            if (whipActive) {
+                speed *= 0.5; // سرعت نصف می‌شود
+            }
+            
+            fish.style.width = `${size}px`;
+            fish.style.height = `${size * 0.5}px`;
+            fish.style.top = `${top}%`;
+            
+            if (direction === 1) {
+                fish.style.left = '100%';
+                fish.style.transform = 'scaleX(-1)';
+            } else {
+                fish.style.left = `-${size}px`;
+            }
+            
+            // ایجاد ظاهر ماهی
+            fish.innerHTML = `
+                <div style="
+                    width: 100%;
+                    height: 100%;
+                    background-color: ${fishType.color};
+                    border-radius: 50% 40% 40% 50%;
+                    position: relative;
+                    ${fishType.isGolden ? 'box-shadow: 0 0 10px gold;' : ''}
+                ">
+                    <div style="
+                        position: absolute;
+                        width: 15%;
+                        height: 15%;
+                        background-color: white;
+                        border-radius: 50%;
+                        top: 30%;
+                        right: 10%;
+                    ">
+                        <div style="
+                            position: absolute;
+                            width: 50%;
+                            height: 50%;
+                            background-color: black;
+                            border-radius: 50%;
+                            top: 25%;
+                            right: 25%;
+                        "></div>
+                    </div>
+                    <div style="
+                        position: absolute;
+                        width: 20%;
+                        height: 10%;
+                        background-color: ${fishType.color};
+                        top: 40%;
+                        left: 0;
+                        border-radius: 50%;
+                        transform: rotate(45deg);
+                    "></div>
+                    ${fishType.isGolden ? '<div style="position: absolute; top: -5px; right: -5px; font-size: 1.2rem;">🌟</div>' : ''}
+                </div>
+            `;
+            
+            // ذخیره اطلاعات ماهی
+            fish.dataset.points = fishType.points;
+            fish.dataset.speed = speed;
+            fish.dataset.direction = direction;
+            fish.dataset.isGolden = fishType.isGolden;
+            
+            gameContainer.appendChild(fish);
+            fishCount++;
+            
+            // حرکت ماهی
+            moveFish(fish);
+            
+            // حذف ماهی وقتی از صفحه خارج شد
+            setTimeout(() => {
+                if (fish.parentNode) {
+                    fish.remove();
+                    fishCount--;
+                }
+            }, 15000);
+        }
+        
+        // حرکت ماهی
+        function moveFish(fish) {
+            const speed = parseFloat(fish.dataset.speed);
+            const direction = parseInt(fish.dataset.direction);
+            
+            function animate() {
+                if (!gameActive || gamePaused || !fish.parentNode) return;
+                
+                const currentLeft = parseFloat(fish.style.left);
+                const containerWidth = gameContainer.clientWidth;
+                const fishWidth = fish.clientWidth;
+                
+                let newLeft = currentLeft - (speed * direction);
+                
+                if ((direction === 1 && newLeft < -fishWidth) || 
+                    (direction === -1 && newLeft > containerWidth)) {
+                    fish.remove();
+                    fishCount--;
+                    return;
+                }
+                
+                fish.style.left = `${newLeft}px`;
+                requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+        
+        // مدیریت کلیک روی ماهی
+        function handleFishClick(e) {
+            if (!gameActive || gamePaused) return;
+            
+            const fish = e.target.closest('.fish');
+            if (!fish) return;
+            
+            // محاسبه امتیاز با توجه به ضریب چوب ماهی‌گیری
+            const basePoints = parseInt(fish.dataset.points);
+            const points = Math.floor(basePoints * rodMultiplier);
+            
+            // افزایش امتیاز و سکه
+            score += points;
+            coins += Math.floor(points / 2); // نصف امتیاز به سکه تبدیل می‌شود
+            
+            scoreElement.textContent = score;
+            coinsElement.textContent = coins;
+            shopCoinsElement.textContent = coins;
+            
+            // افکت گرفتن ماهی
+            fish.style.transition = 'transform 0.3s, opacity 0.3s';
+            fish.style.transform = 'scale(1.5)';
+            fish.style.opacity = '0';
+            
+            // حذف ماهی بعد از افکت
+            setTimeout(() => {
+                if (fish.parentNode) {
+                    fish.remove();
+                    fishCount--;
+                }
+            }, 300);
+            
+            // بررسی افزایش سطح
+            updateLevel();
+            
+            // نمایش امتیاز گرفتن
+            showPoints(points, e.clientX, e.clientY, fish.dataset.isGolden === 'true');
+        }
+        
+        // نمایش امتیاز گرفتن
+        function showPoints(points, x, y, isGolden) {
+            const pointsElement = document.createElement('div');
+            pointsElement.textContent = `+${points} 🪙${Math.floor(points/2)}`;
+            pointsElement.style.position = 'fixed';
+            pointsElement.style.left = `${x}px`;
+            pointsElement.style.top = `${y}px`;
+            pointsElement.style.color = isGolden ? '#FFD700' : '#7FFFD4';
+            pointsElement.style.fontSize = '1.5rem';
+            pointsElement.style.fontWeight = 'bold';
+            pointsElement.style.pointerEvents = 'none';
+            pointsElement.style.zIndex = '100';
+            pointsElement.style.textShadow = '2px 2px 4px rgba(0,0,0,0.7)';
+            pointsElement.style.animation = 'float-up 1s forwards';
+            
+            document.body.appendChild(pointsElement);
+            
+            setTimeout(() => {
+                pointsElement.remove();
+            }, 1000);
+        }
+        
+        // بروزرسانی سطح بازی
+        function updateLevel() {
+            const newLevel = Math.floor(score / 100) + 1;
+            
+            if (newLevel > level) {
+                level = newLevel;
+                levelElement.textContent = level;
+                
+                // افزایش حداکثر ماهی‌ها با افزایش سطح
+                maxFish = 8 + Math.floor(level / 2);
+                
+                // بروزرسانی نوار سطح
+                const levelProgress = score % 100;
+                levelFillElement.style.width = `${levelProgress}%`;
+                
+                // نمایش پیام افزایش سطح
+                showLevelUpMessage();
+                
+                // بروزرسانی فروشگاه
+                updateShop();
+            } else {
+                // بروزرسانی نوار سطح
+                const levelProgress = score % 100;
+                levelFillElement.style.width = `${levelProgress}%`;
+            }
+        }
+        
+        // نمایش پیام افزایش سطح
+        function showLevelUpMessage() {
+            const message = document.createElement('div');
+            message.textContent = `سطح ${level}!`;
+            message.style.position = 'absolute';
+            message.style.top = '50%';
+            message.style.left = '50%';
+            message.style.transform = 'translate(-50%, -50%)';
+            message.style.color = '#FFD700';
+            message.style.fontSize = '3rem';
+            message.style.fontWeight = 'bold';
+            message.style.textShadow = '3px 3px 6px rgba(0,0,0,0.8)';
+            message.style.zIndex = '5';
+            message.style.animation = 'fade-in-out 2s forwards';
+            
+            // افزودن انیمیشن fade-in-out
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fade-in-out {
+                    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+                    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+                    80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            gameContainer.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+                style.remove();
+            }, 2000);
+        }
+        
+        // بروزرسانی فروشگاه و دکمه‌ها
+        function updateShop() {
+            // بروزرسانی چوب ماهی‌گیری
+            rodLevelElement.textContent = rodLevel;
+            rodMultiplierElement.textContent = `x${rodMultiplier.toFixed(1)}`;
+            rodPriceElement.textContent = `${rodPrice} سکه`;
+            buyRodBtn.disabled = coins < rodPrice;
+            
+            // بروزرسانی بمب
+            bombStockElement.textContent = bombs;
+            bombMaxElement.textContent = maxBombs;
+            bombPriceElement.textContent = `${bombPrice} سکه`;
+            buyBombBtn.disabled = coins < bombPrice || bombs >= maxBombs;
+            
+            // بروزرسانی شلاق
+            whipStockElement.textContent = whips;
+            whipMaxElement.textContent = maxWhips;
+            whipPriceElement.textContent = `${whipPrice} سکه`;
+            buyWhipBtn.disabled = coins < whipPrice || whips >= maxWhips;
+            
+            // بروزرسانی قلاب طلایی
+            hookLevelElement.textContent = hookLevel;
+            hookChanceElement.textContent = `+${Math.round(goldenFishChance * 100) + (hookLevel * 5)}%`;
+            hookPriceElement.textContent = `${hookPrice} سکه`;
+            buyHookBtn.disabled = coins < hookPrice;
+            
+            // بروزرسانی دکمه‌های کنترل اصلی
+            useBombBtn.textContent = `استفاده از بمب (${bombs})`;
+            useBombBtn.disabled = bombs === 0 || !gameActive || gamePaused;
+            
+            useWhipBtn.textContent = `استفاده از شلاق (${whips})`;
+            useWhipBtn.disabled = whips === 0 || !gameActive || gamePaused;
+            
+            // نمایش/مخفی کردن آیتم‌های فعال
+            if (bombs > 0 || whips > 0) {
+                activeItemsElement.style.display = 'flex';
+                bombCountElement.textContent = bombs;
+                whipCountElement.textContent = whips;
+            } else {
+                activeItemsElement.style.display = 'none';
+            }
+            
+            // بروزرسانی دکمه شروع/توقف
+            startBtn.disabled = gameActive;
+            pauseBtn.disabled = !gameActive;
+        }
+        
+        // خرید چوب ماهی‌گیری
+        function buyRod() {
+            if (coins < rodPrice) return;
+            
+            coins -= rodPrice;
+            rodLevel++;
+            rodMultiplier = 1 + (rodLevel * 0.3);
+            rodPrice = Math.floor(rodPrice * 1.5);
+            
+            coinsElement.textContent = coins;
+            shopCoinsElement.textContent = coins;
+            updateShop();
+            
+            showPurchaseMessage('🎣 چوب ماهی‌گیری ارتقاء یافت!');
+        }
+        
+        // خرید بمب
+        function buyBomb() {
+            if (coins < bombPrice || bombs >= maxBombs) return;
+            
+            coins -= bombPrice;
+            bombs++;
+            bombPrice = Math.floor(bombPrice * 1.3);
+            
+            coinsElement.textContent = coins;
+            shopCoinsElement.textContent = coins;
+            updateShop();
+            
+            showPurchaseMessage('💣 بمب خریداری شد!');
+        }
+        
+        // خرید شلاق
+        function buyWhip() {
+            if (coins < whipPrice || whips >= maxWhips) return;
+            
+            coins -= whipPrice;
+            whips++;
+            whipPrice = Math.floor(whipPrice * 1.3);
+            
+            coinsElement.textContent = coins;
+            shopCoinsElement.textContent = coins;
+            updateShop();
+            
+            showPurchaseMessage('🦯 شلاق خریداری شد!');
+        }
+        
+        // خرید قلاب طلایی
+        function buyHook() {
+            if (coins < hookPrice) return;
+            
+            coins -= hookPrice;
+            hookLevel++;
+            hookPrice = Math.floor(hookPrice * 1.8);
+            
+            coinsElement.textContent = coins;
+            shopCoinsElement.textContent = coins;
+            updateShop();
+            
+            showPurchaseMessage('💰 قلاب طلایی ارتقاء یافت!');
+        }
+        
+        // نمایش پیام خرید
+        function showPurchaseMessage(text) {
+            const message = document.createElement('div');
+            message.textContent = text;
+            message.style.position = 'fixed';
+            message.style.bottom = '20px';
+            message.style.left = '50%';
+            message.style.transform = 'translateX(-50%)';
+            message.style.backgroundColor = 'rgba(0, 100, 0, 0.9)';
+            message.style.color = 'white';
+            message.style.padding = '10px 20px';
+            message.style.borderRadius = '10px';
+            message.style.fontSize = '1.2rem';
+            message.style.zIndex = '1000';
+            message.style.boxShadow = '0 4px 8px rgba(0,0,0,0.3)';
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 2000);
+        }
+        
+        // استفاده از بمب
+        function useBomb() {
+            if (bombs === 0 || !gameActive || gamePaused) return;
+            
+            bombs--;
+            updateShop();
+            
+            // گرفتن تمام ماهی‌های روی صفحه
+            const fishes = document.querySelectorAll('.fish');
+            let totalPoints = 0;
+            
+            fishes.forEach(fish => {
+                const basePoints = parseInt(fish.dataset.points);
+                const points = Math.floor(basePoints * rodMultiplier);
+                totalPoints += points;
+                
+                // افکت انفجار
+                fish.style.transition = 'transform 0.5s, opacity 0.5s';
+                fish.style.transform = 'scale(2)';
+                fish.style.opacity = '0';
+                
+                setTimeout(() => {
+                    if (fish.parentNode) {
+                        fish.remove();
+                        fishCount--;
+                    }
+                }, 500);
+            });
+            
+            // افزایش امتیاز و سکه
+            if (fishes.length > 0) {
+                score += totalPoints;
+                coins += Math.floor(totalPoints / 2);
+                
+                scoreElement.textContent = score;
+                coinsElement.textContent = coins;
+                shopCoinsElement.textContent = coins;
+                
+                // نمایش امتیاز کلی
+                showBombPoints(totalPoints);
+                
+                // بررسی افزایش سطح
+                updateLevel();
+                updateShop();
+            }
+            
+            // افکت انفجار بصری
+            createExplosionEffect();
+        }
+        
+        // ایجاد افکت انفجار
+        function createExplosionEffect() {
+            const explosion = document.createElement('div');
+            explosion.style.position = 'absolute';
+            explosion.style.top = '50%';
+            explosion.style.left = '50%';
+            explosion.style.transform = 'translate(-50%, -50%)';
+            explosion.style.width = '200px';
+            explosion.style.height = '200px';
+            explosion.style.borderRadius = '50%';
+            explosion.style.background = 'radial-gradient(circle, rgba(255,100,0,0.8) 0%, rgba(255,0,0,0) 70%)';
+            explosion.style.zIndex = '5';
+            explosion.style.animation = 'explode 0.8s forwards';
+            
+            // افزودن انیمیشن انفجار
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes explode {
+                    0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+                    50% { opacity: 0.8; }
+                    100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            gameContainer.appendChild(explosion);
+            
+            setTimeout(() => {
+                explosion.remove();
+                style.remove();
+            }, 800);
+        }
+        
+        // نمایش امتیاز بمب
+        function showBombPoints(points) {
+            const pointsElement = document.createElement('div');
+            pointsElement.textContent = `انفجار! +${points} امتیاز`;
+            pointsElement.style.position = 'absolute';
+            pointsElement.style.top = '30%';
+            pointsElement.style.left = '50%';
+            pointsElement.style.transform = 'translateX(-50%)';
+            pointsElement.style.color = '#FF4500';
+            pointsElement.style.fontSize = '2.5rem';
+            pointsElement.style.fontWeight = 'bold';
+            pointsElement.style.textShadow = '3px 3px 6px rgba(0,0,0,0.8)';
+            pointsElement.style.zIndex = '6';
+            pointsElement.style.animation = 'fade-in-out 2s forwards';
+            
+            gameContainer.appendChild(pointsElement);
+            
+            setTimeout(() => {
+                pointsElement.remove();
+            }, 2000);
+        }
+        
+        // استفاده از شلاق
+        function useWhip() {
+            if (whips === 0 || !gameActive || gamePaused) return;
+            
+            whips--;
+            updateShop();
+            
+            // ایجاد افکت شلاق
+            const whipEffect = document.createElement('div');
+            whipEffect.id = 'whip-effect';
+            whipEffect.style.position = 'absolute';
+            whipEffect.style.top = '0';
+            whipEffect.style.left = '0';
+            whipEffect.style.width = '100%';
+            whipEffect.style.height = '100%';
+            whipEffect.style.background = 'linear-gradient(to bottom, rgba(255,215,0,0.2), transparent)';
+            whipEffect.style.zIndex = '4';
+            whipEffect.style.pointerEvents = 'none';
+            
+            gameContainer.appendChild(whipEffect);
+            
+            // نمایش متن شلاق
+            const whipText = document.createElement('div');
+            whipText.textContent = 'شلاق فعال! ماهی‌ها کند شدند';
+            whipText.style.position = 'absolute';
+            whipText.style.top = '40%';
+            whipText.style.left = '50%';
+            whipText.style.transform = 'translateX(-50%)';
+            whipText.style.color = '#FFD700';
+            whipText.style.fontSize = '2rem';
+            whipText.style.fontWeight = 'bold';
+            whipText.style.textShadow = '3px 3px 6px rgba(0,0,0,0.8)';
+            whipText.style.zIndex = '5';
+            whipText.style.animation = 'fade-in-out 1s forwards';
+            
+            gameContainer.appendChild(whipText);
+            
+            // حذف افکت بعد از 5 ثانیه
+            setTimeout(() => {
+                whipEffect.remove();
+                whipText.remove();
+            }, 5000);
+        }
+        
+        // شروع بازی
+        function startGame() {
+            if (gameActive) return;
+            
+            gameActive = true;
+            gamePaused = false;
+            score = 0;
+            timeLeft = 60;
+            level = 1;
+            maxFish = 8;
+            
+            scoreElement.textContent = score;
+            coinsElement.textContent = coins;
+            shopCoinsElement.textContent = coins;
+            timeElement.textContent = timeLeft;
+            levelElement.textContent = level;
+            levelFillElement.style.width = '0%';
+            
+            // پاک کردن ماهی‌های قبلی
+            const fishes = document.querySelectorAll('.fish');
+            fishes.forEach(fish => fish.remove());
+            fishCount = 0;
+            
+            // مخفی کردن صفحه پایان بازی
+            gameOverElement.style.display = 'none';
+            
+            // شروع تایمر
+            timeInterval = setInterval(() => {
+                if (!gamePaused) {
+                    timeLeft--;
+                    timeElement.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        endGame();
+                    }
+                }
+            }, 1000);
+            
+            // ایجاد ماهی‌ها در فواصل زمانی
+            gameInterval = setInterval(() => {
+                createFish();
+            }, 1000);
+            
+            // بروزرسانی فروشگاه و دکمه‌ها
+            updateShop();
+        }
+        
+        // توقف/ادامه بازی
+        function togglePause() {
+            if (!gameActive) return;
+            
+            gamePaused = !gamePaused;
+            
+            if (gamePaused) {
+                pauseBtn.textContent = 'ادامه بازی';
+            } else {
+                pauseBtn.textContent = 'توقف بازی';
+            }
+            
+            updateShop();
+        }
+        
+        // بازی مجدد
+        function resetGame() {
+            clearInterval(timeInterval);
+            clearInterval(gameInterval);
+            
+            const fishes = document.querySelectorAll('.fish');
+            fishes.forEach(fish => fish.remove());
+            fishCount = 0;
+            
+            gameActive = false;
+            gamePaused = false;
+            
+            score = 0;
+            timeLeft = 60;
+            level = 1;
+            
+            scoreElement.textContent = score;
+            coinsElement.textContent = coins;
+            shopCoinsElement.textContent = coins;
+            timeElement.textContent = timeLeft;
+            levelElement.textContent = level;
+            levelFillElement.style.width = '0%';
+            
+            gameOverElement.style.display = 'none';
+            
+            // بروزرسانی دکمه‌ها
+            pauseBtn.textContent = 'توقف/ادامه';
+            updateShop();
+        }
+        
+        // پایان بازی
+        function endGame() {
+            gameActive = false;
+            clearInterval(timeInterval);
+            clearInterval(gameInterval);
+            
+            finalScoreElement.textContent = score;
+            finalCoinsElement.textContent = coins;
+            finalLevelElement.textContent = level;
+            gameOverElement.style.display = 'block';
+            
+            updateShop();
+        }
+        
+        // رویدادهای کلیک
+        startBtn.addEventListener('click', startGame);
+        pauseBtn.addEventListener('click', togglePause);
+        useBombBtn.addEventListener('click', useBomb);
+        useWhipBtn.addEventListener('click', useWhip);
+        resetBtn.addEventListener('click', resetGame);
+        restartBtn.addEventListener('click', () => {
+            gameOverElement.style.display = 'none';
+            startGame();
+        });
+        
+        // رویدادهای خرید
+        buyRodBtn.addEventListener('click', buyRod);
+        buyBombBtn.addEventListener('click', buyBomb);
+        buyWhipBtn.addEventListener('click', buyWhip);
+        buyHookBtn.addEventListener('click', buyHook);
+        
+        // رویداد کلیک روی ماهی‌ها
+        gameContainer.addEventListener('click', handleFishClick);
+        
+        // ایجاد گیاهان و حباب‌ها هنگام بارگذاری صفحه
+        window.addEventListener('load', () => {
+            createSeaPlants();
+            createBubbles();
+            updateShop();
+        });
+    </script>
+</body>
+</html>
